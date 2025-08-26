@@ -1,0 +1,65 @@
+my-survey-app/
+│── public/
+│   ├── index.html
+│   └── favicon.ico
+│
+│── src/
+│   │── api/
+│   │   ├── surveyService.js       # API calls for surveys
+│   │   ├── authService.js         # Authentication & consent APIs
+│   │   └── aiService.js           # AI-powered features (LLM, auto-coding)
+│   │
+│   │── assets/                    # Images, icons, static assets
+│   │
+│   │── components/                # Reusable UI components
+│   │   ├── forms/
+│   │   │   ├── SurveyForm.js      # Dynamic survey builder
+│   │   │   ├── QuestionInput.js   # Input for Qs (text, choice, voice)
+│   │   │   └── ValidationRules.js # Real-time validation rules
+│   │   ├── dashboard/
+│   │   │   ├── QualityDashboard.js
+│   │   │   └── EnumeratorDashboard.js
+│   │   ├── charts/                # Visualization components
+│   │   └── common/                # Buttons, modals, loaders, etc.
+│   │
+│   │── context/
+│   │   ├── AuthContext.js         # User login/session state
+│   │   └── SurveyContext.js       # Manage survey state globally
+│   │
+│   │── hooks/
+│   │   ├── useFetch.js            # Custom data fetching hook
+│   │   ├── useAIQuestioning.js    # Adaptive Q/A with AI
+│   │   └── useValidation.js       # Input validation logic
+│   │
+│   │── layouts/
+│   │   ├── MainLayout.js
+│   │   └── AuthLayout.js
+│   │
+│   │── pages/                     # Page-level components
+│   │   ├── Home.js
+│   │   ├── SurveyBuilder.js
+│   │   ├── SurveyRunner.js        # Running survey (with WhatsApp/IVR)
+│   │   ├── Dashboard.js
+│   │   └── ConsentPage.js
+│   │
+│   │── services/                  # AI, validation, security helpers
+│   │   ├── aiUtils.js             # AI-driven adaptive questioning
+│   │   ├── validationUtils.js     # Auto-coding & checks
+│   │   └── storageUtils.js        # Local/IndexedDB storage
+│   │
+│   │── styles/
+│   │   ├── globals.css
+│   │   └── tailwind.css (if using Tailwind)
+│   │
+│   │── utils/
+│   │   ├── constants.js           # App-wide constants
+│   │   ├── helpers.js             # Common helper functions
+│   │   └── apiConfig.js           # API endpoints & config
+│   │
+│   │── App.js
+│   │── index.js
+│   │── routes.js                  # All routes in one place
+│
+│── .env                           # Environment variables
+│── package.json
+│── README.md
