@@ -1,4 +1,5 @@
 
+
 import React, { useState } from 'react'
 import './App.css'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
@@ -295,36 +296,16 @@ const SurveyBuilder = ({ onSurveyCreate, user }) => {
 // Survey Response Component (simplified for space)
 const SurveyResponse = ({ survey, onSubmitResponse, user }) => {
   const [responses, setResponses] = useState({})
-  const [isRecording, setIsRecording] = useState(false)
-  const [currentLanguage, setCurrentLanguage] = useState('en')
-  const [location, setLocation] = useState(null)
-  const [startTime] = useState(new Date())
-  const [aadhaarData, setAadhaarData] = useState(null)
-
-  const handleInputChange = (questionId, value) => {
-    setResponses({ ...responses, [questionId]: value })
-  }
 
   const submitResponse = () => {
-    const endTime = new Date()
     const response = {
       id: Date.now(),
       surveyId: survey.id,
       responses,
       timestamp: new Date().toISOString(),
-      language: currentLanguage,
       enumerator: user.username,
       zone: user.zone,
       district: user.district,
-      location: location,
-      paradata: {
-        startTime: startTime.toISOString(),
-        endTime: endTime.toISOString(),
-        duration: Math.round((endTime - startTime) / 1000),
-        deviceType: navigator.userAgent,
-        locationAccuracy: location?.accuracy,
-        aadhaarVerified: aadhaarData?.verified || false
-      }
     }
     onSubmitResponse(response)
     setResponses({})
@@ -370,32 +351,7 @@ const AppContent = () => {
   }
 
   return (
-    <MainLayout>
-      <div className="app-navigation">
-        <nav className="nav-buttons">
-          <button 
-            onClick={() => setCurrentView('home')} 
-            className={currentView === 'home' ? 'active' : ''}
-          >
-            🏠 Home
-          </button>
-          {(user.role === 'admin' || user.role === 'supervisor') && (
-            <button 
-              onClick={() => setCurrentView('builder')} 
-              className={currentView === 'builder' ? 'active' : ''}
-            >
-              ➕ Create Survey
-            </button>
-          )}
-          <button 
-            onClick={() => setCurrentView('quality')} 
-            className={currentView === 'quality' ? 'active' : ''}
-          >
-            🔍 Quality Monitor
-          </button>
-        </nav>
-      </div>
-
+    <MainLayout currentView={currentView} onNavigate={setCurrentView}>
       {currentView === 'home' && (
         <Home 
           onNavigate={setCurrentView} 
@@ -432,3 +388,4 @@ export default function App() {
     </AuthProvider>
   )
 }
+
