@@ -10,28 +10,125 @@ import QualityDashboard from './components/dashboard/QualityDashboard.jsx'
 
 // Login Component
 const Login = ({ onLogin }) => {
-  const [credentials, setCredentials] = useState({ email: '', password: '', role: 'enumerator' })
+  const [credentials, setCredentials] = useState({ 
+    email: '', 
+    password: '', 
+    confirmPassword: '',
+    fullName: '',
+    phone: '',
+    zone: '',
+    district: '',
+    role: 'enumerator' 
+  })
   const [isLoading, setIsLoading] = useState(false)
   const [showSignUp, setShowSignUp] = useState(false)
+  const [errors, setErrors] = useState({})
+
+  const validateForm = () => {
+    const newErrors = {}
+    
+    if (!credentials.email) {
+      newErrors.email = 'Email is required / ईमेल आवश्यक है'
+    } else if (!/\S+@\S+\.\S+/.test(credentials.email)) {
+      newErrors.email = 'Invalid email format / गलत ईमेल फॉर्मेट'
+    }
+    
+    if (!credentials.password) {
+      newErrors.password = 'Password is required / पासवर्ड आवश्यक है'
+    } else if (credentials.password.length < 6) {
+      newErrors.password = 'Password must be at least 6 characters / पासवर्ड कम से कम 6 अक्षर का होना चाहिए'
+    }
+    
+    if (showSignUp) {
+      if (!credentials.fullName) {
+        newErrors.fullName = 'Full name is required / पूरा नाम आवश्यक है'
+      }
+      
+      if (!credentials.phone) {
+        newErrors.phone = 'Phone number is required / फोन नंबर आवश्यक है'
+      } else if (!/^\d{10}$/.test(credentials.phone)) {
+        newErrors.phone = 'Phone number must be 10 digits / फोन नंबर 10 अंकों का होना चाहिए'
+      }
+      
+      if (!credentials.zone) {
+        newErrors.zone = 'Zone is required / क्षेत्र आवश्यक है'
+      }
+      
+      if (!credentials.district) {
+        newErrors.district = 'District is required / जिला आवश्यक है'
+      }
+      
+      if (credentials.password !== credentials.confirmPassword) {
+        newErrors.confirmPassword = 'Passwords do not match / पासवर्ड मेल नहीं खाते'
+      }
+    }
+    
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    
+    if (!validateForm()) {
+      return
+    }
+    
     setIsLoading(true)
     
     setTimeout(() => {
-      if (credentials.email && credentials.password) {
-        const user = {
+      if (showSignUp) {
+        // Sign up logic
+        const newUser = {
           id: Date.now(),
           username: credentials.email.split('@')[0],
-          name: credentials.email.split('@')[0].charAt(0).toUpperCase() + credentials.email.split('@')[0].slice(1),
+          name: credentials.fullName,
           email: credentials.email,
+          phone: credentials.phone,
           role: credentials.role,
-          zone: 'Zone-A',
-          district: 'Sample District'
+          zone: credentials.zone,
+          district: credentials.district,
+          registeredAt: new Date().toISOString()
         }
-        onLogin(user)
+        
+        // Save to localStorage (in real app, this would be API call)
+        const existingUsers = JSON.parse(localStorage.getItem('nssUsers') || '[]')
+        const userExists = existingUsers.find(u => u.email === credentials.email)
+        
+        if (userExists) {
+          alert('User already exists / उपयोगकर्ता पहले से मौजूद है')
+          setIsLoading(false)
+          return
+        }
+        
+        existingUsers.push(newUser)
+        localStorage.setItem('nssUsers', JSON.stringify(existingUsers))
+        
+        alert('Account created successfully! / खाता सफलतापूर्वक बनाया गया!')
+        onLogin(newUser)
       } else {
-        alert('कृपया email और password दोनों दर्ज करें')
+        // Login logic
+        if (credentials.email && credentials.password) {
+          // Check if user exists in localStorage
+          const existingUsers = JSON.parse(localStorage.getItem('nssUsers') || '[]')
+          const user = existingUsers.find(u => u.email === credentials.email)
+          
+          if (user) {
+            onLogin(user)
+          } else {
+            // Demo user fallback
+            const demoUser = {
+              id: Date.now(),
+              username: credentials.email.split('@')[0],
+              name: credentials.email.split('@')[0].charAt(0).toUpperCase() + credentials.email.split('@')[0].slice(1),
+              email: credentials.email,
+              role: credentials.role,
+              zone: 'Zone-A',
+              district: 'Sample District'
+            }
+            onLogin(demoUser)
+          }
+        }
       }
       setIsLoading(false)
     }, 1000)
@@ -77,9 +174,23 @@ const Login = ({ onLogin }) => {
         </div>
 
         <div className="login-form-container">
-          <h2>Log in</h2>
+          <h2>{showSignUp ? 'Create Account' : 'Log in'}</h2>
           
           <form onSubmit={handleSubmit} className="modern-login-form">
+            {showSignUp && (
+              <div className="form-group">
+                <label>Full Name / पूरा नाम</label>
+                <input
+                  type="text"
+                  value={credentials.fullName}
+                  onChange={(e) => setCredentials({...credentials, fullName: e.target.value})}
+                  placeholder="Enter your full name"
+                  className={`modern-input ${errors.fullName ? 'error' : ''}`}
+                />
+                {errors.fullName && <span className="error-text">{errors.fullName}</span>}
+              </div>
+            )}
+            
             <div className="form-group">
               <label>Email</label>
               <input
@@ -87,9 +198,24 @@ const Login = ({ onLogin }) => {
                 value={credentials.email}
                 onChange={(e) => setCredentials({...credentials, email: e.target.value})}
                 placeholder="Enter your email"
-                className="modern-input"
+                className={`modern-input ${errors.email ? 'error' : ''}`}
               />
+              {errors.email && <span className="error-text">{errors.email}</span>}
             </div>
+
+            {showSignUp && (
+              <div className="form-group">
+                <label>Phone Number / फोन नंबर</label>
+                <input
+                  type="tel"
+                  value={credentials.phone}
+                  onChange={(e) => setCredentials({...credentials, phone: e.target.value})}
+                  placeholder="Enter 10-digit phone number"
+                  className={`modern-input ${errors.phone ? 'error' : ''}`}
+                />
+                {errors.phone && <span className="error-text">{errors.phone}</span>}
+              </div>
+            )}
             
             <div className="form-group">
               <label>Password</label>
@@ -98,33 +224,92 @@ const Login = ({ onLogin }) => {
                 value={credentials.password}
                 onChange={(e) => setCredentials({...credentials, password: e.target.value})}
                 placeholder="Enter your password"
-                className="modern-input"
+                className={`modern-input ${errors.password ? 'error' : ''}`}
               />
-              <div className="forgot-password">
-                <a href="#" onClick={(e) => e.preventDefault()}>Forgot password?</a>
-              </div>
+              {errors.password && <span className="error-text">{errors.password}</span>}
+              {!showSignUp && (
+                <div className="forgot-password">
+                  <a href="#" onClick={(e) => e.preventDefault()}>Forgot password?</a>
+                </div>
+              )}
             </div>
 
+            {showSignUp && (
+              <div className="form-group">
+                <label>Confirm Password / पासवर्ड की पुष्टि करें</label>
+                <input
+                  type="password"
+                  value={credentials.confirmPassword}
+                  onChange={(e) => setCredentials({...credentials, confirmPassword: e.target.value})}
+                  placeholder="Confirm your password"
+                  className={`modern-input ${errors.confirmPassword ? 'error' : ''}`}
+                />
+                {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
+              </div>
+            )}
+
+            {showSignUp && (
+              <>
+                <div className="form-group">
+                  <label>Zone / क्षेत्र</label>
+                  <select
+                    value={credentials.zone}
+                    onChange={(e) => setCredentials({...credentials, zone: e.target.value})}
+                    className={`modern-input ${errors.zone ? 'error' : ''}`}
+                  >
+                    <option value="">Select Zone</option>
+                    <option value="Zone-A">Zone-A (North)</option>
+                    <option value="Zone-B">Zone-B (South)</option>
+                    <option value="Zone-C">Zone-C (East)</option>
+                    <option value="Zone-D">Zone-D (West)</option>
+                    <option value="Zone-E">Zone-E (Central)</option>
+                  </select>
+                  {errors.zone && <span className="error-text">{errors.zone}</span>}
+                </div>
+
+                <div className="form-group">
+                  <label>District / जिला</label>
+                  <input
+                    type="text"
+                    value={credentials.district}
+                    onChange={(e) => setCredentials({...credentials, district: e.target.value})}
+                    placeholder="Enter your district"
+                    className={`modern-input ${errors.district ? 'error' : ''}`}
+                  />
+                  {errors.district && <span className="error-text">{errors.district}</span>}
+                </div>
+              </>
+            )}
+
             <div className="form-group">
-              <label>Role</label>
+              <label>Role / भूमिका</label>
               <select
                 value={credentials.role}
                 onChange={(e) => setCredentials({...credentials, role: e.target.value})}
                 className="modern-input"
               >
-                <option value="enumerator">Enumerator</option>
-                <option value="supervisor">Supervisor</option>
-                <option value="admin">Admin</option>
+                <option value="enumerator">Enumerator / गणनाकर्ता</option>
+                <option value="supervisor">Supervisor / पर्यवेक्षक</option>
+                <option value="admin">Admin / प्रशासक</option>
               </select>
             </div>
             
             <button type="submit" disabled={isLoading} className="modern-login-btn">
-              {isLoading ? 'Logging in...' : 'Log in'}
+              {isLoading ? 
+                (showSignUp ? 'Creating Account...' : 'Logging in...') : 
+                (showSignUp ? 'Create Account / खाता बनाएं' : 'Log in / लॉग इन')
+              }
             </button>
           </form>
 
           <div className="signup-prompt">
-            <p>Haven't got an account? <a href="#" onClick={(e) => {e.preventDefault(); setShowSignUp(true)}}>Sign up</a></p>
+            <p>
+              {showSignUp ? (
+                <>Already have an account? <a href="#" onClick={(e) => {e.preventDefault(); setShowSignUp(false)}}>Log in</a></>
+              ) : (
+                <>Haven't got an account? <a href="#" onClick={(e) => {e.preventDefault(); setShowSignUp(true)}}>Sign up</a></>
+              )}
+            </p>
           </div>
 
           <div className="social-login">
