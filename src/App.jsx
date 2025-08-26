@@ -147,6 +147,82 @@ const Login = ({ onLogin }) => {
     onLogin(demoUser)
   }
 
+  const handleGoogleLogin = () => {
+    // Google OAuth implementation
+    const googleClientId = '629655826582-70o16p8k06jsd5h3lp52jilsgi48dv8j.apps.googleusercontent.com' // Demo client ID
+    
+    const scope = 'profile email'
+    const redirectUri = window.location.origin
+    const responseType = 'token'
+    
+    const googleAuthUrl = `https://accounts.google.com/oauth/authorize?client_id=${googleClientId}&redirect_uri=${redirectUri}&scope=${scope}&response_type=${responseType}`
+    
+    // Open Google OAuth in popup
+    const popup = window.open(
+      googleAuthUrl,
+      'google-auth',
+      'width=500,height=600,scrollbars=yes,resizable=yes'
+    )
+    
+    // Listen for popup close or message
+    const checkClosed = setInterval(() => {
+      if (popup.closed) {
+        clearInterval(checkClosed)
+        // Check if we have token in URL hash
+        const hash = window.location.hash
+        if (hash.includes('access_token')) {
+          const token = hash.split('access_token=')[1].split('&')[0]
+          fetchGoogleUserInfo(token)
+        }
+      }
+    }, 1000)
+    
+    // Listen for postMessage from popup
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return
+      
+      if (event.data.type === 'GOOGLE_AUTH_SUCCESS') {
+        popup.close()
+        fetchGoogleUserInfo(event.data.token)
+      }
+    })
+  }
+  
+  const fetchGoogleUserInfo = async (token) => {
+    try {
+      const response = await fetch(`https://www.googleapis.com/oauth2/v1/userinfo?access_token=${token}`)
+      const userData = await response.json()
+      
+      if (userData.email) {
+        const googleUser = {
+          id: userData.id,
+          username: userData.email.split('@')[0],
+          name: userData.name,
+          email: userData.email,
+          role: 'enumerator',
+          zone: 'Zone-Google',
+          district: 'Auto-assigned',
+          provider: 'google',
+          picture: userData.picture
+        }
+        
+        // Save to localStorage
+        const existingUsers = JSON.parse(localStorage.getItem('nssUsers') || '[]')
+        const userExists = existingUsers.find(u => u.email === userData.email)
+        
+        if (!userExists) {
+          existingUsers.push(googleUser)
+          localStorage.setItem('nssUsers', JSON.stringify(existingUsers))
+        }
+        
+        onLogin(googleUser)
+      }
+    } catch (error) {
+      console.error('Google login error:', error)
+      alert('Google login failed / Google लॉगिन असफल')
+    }
+  }
+
   return (
     <div className="modern-login-container">
       <div className="login-left-panel">
@@ -315,24 +391,25 @@ const Login = ({ onLogin }) => {
           <div className="social-login">
             <p>Or sign in with</p>
             <div className="social-buttons">
-              <button className="social-btn google" onClick={handleDemoLogin}>
+              <button className="social-btn google" onClick={handleGoogleLogin} title="Login with Google">
                 <span>G</span>
               </button>
-              <button className="social-btn facebook">
+              <button className="social-btn facebook" onClick={() => alert('Facebook login coming soon! / Facebook लॉगिन जल्द आ रहा है!')}>
                 <span>f</span>
               </button>
-              <button className="social-btn apple">
+              <button className="social-btn apple" onClick={() => alert('Apple login coming soon! / Apple लॉगिन जल्द आ रहा है!')}>
                 <span>🍎</span>
               </button>
             </div>
-          </div>
+          </div></div>
 
           <div className="demo-section-modern">
             <button onClick={handleDemoLogin} className="demo-btn-modern">
               🚀 Quick Demo Access
             </button>
           </div>
-        </div>
+
+          </div>
       </div>
     </div>
   )
