@@ -2,6 +2,102 @@
 import React, { useState, useEffect } from 'react'
 import './App.css'
 
+// Login Component
+const Login = ({ onLogin }) => {
+  const [credentials, setCredentials] = useState({ username: '', password: '' })
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    setIsLoading(true)
+    
+    // Simulate API call
+    setTimeout(() => {
+      if (credentials.username && credentials.password) {
+        const user = {
+          id: Date.now(),
+          username: credentials.username,
+          name: credentials.username.charAt(0).toUpperCase() + credentials.username.slice(1),
+          email: `${credentials.username}@example.com`,
+          role: 'admin'
+        }
+        onLogin(user)
+      } else {
+        alert('Please enter both username and password')
+      }
+      setIsLoading(false)
+    }, 1000)
+  }
+
+  const handleDemoLogin = () => {
+    const demoUser = {
+      id: 1,
+      username: 'demo',
+      name: 'Demo User',
+      email: 'demo@surveyai.com',
+      role: 'admin'
+    }
+    onLogin(demoUser)
+  }
+
+  return (
+    <div className="login-container">
+      <div className="login-card">
+        <div className="login-header">
+          <h1>🤖 AI Smart Survey Assistant</h1>
+          <p>Please login to continue</p>
+        </div>
+        
+        <form onSubmit={handleSubmit} className="login-form">
+          <div className="form-group">
+            <label>Username</label>
+            <input
+              type="text"
+              value={credentials.username}
+              onChange={(e) => setCredentials({...credentials, username: e.target.value})}
+              placeholder="Enter your username"
+              className="login-input"
+            />
+          </div>
+          
+          <div className="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              value={credentials.password}
+              onChange={(e) => setCredentials({...credentials, password: e.target.value})}
+              placeholder="Enter your password"
+              className="login-input"
+            />
+          </div>
+          
+          <button type="submit" disabled={isLoading} className="login-btn">
+            {isLoading ? 'Logging in...' : 'Login'}
+          </button>
+        </form>
+        
+        <div className="demo-section">
+          <p>Or try the demo:</p>
+          <button onClick={handleDemoLogin} className="demo-btn">
+            🚀 Demo Login
+          </button>
+        </div>
+        
+        <div className="login-features">
+          <h3>Features:</h3>
+          <ul>
+            <li>✨ AI-powered survey creation</li>
+            <li>🎤 Voice response collection</li>
+            <li>🌐 Multi-language support</li>
+            <li>📱 WhatsApp integration</li>
+            <li>📊 Real-time analytics</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // Survey Builder Component
 const SurveyBuilder = ({ onSurveyCreate }) => {
   const [surveyTitle, setSurveyTitle] = useState('')
@@ -258,6 +354,8 @@ export default function App() {
   const [surveys, setSurveys] = useState([])
   const [responses, setResponses] = useState([])
   const [selectedSurvey, setSelectedSurvey] = useState(null)
+  const [user, setUser] = useState(null)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
 
   // Load sample data on mount
   useEffect(() => {
@@ -289,10 +387,44 @@ export default function App() {
     setCurrentView('response')
   }
 
+  const handleLogin = (userData) => {
+    setUser(userData)
+    setIsAuthenticated(true)
+    localStorage.setItem('surveyUser', JSON.stringify(userData))
+  }
+
+  const handleLogout = () => {
+    setUser(null)
+    setIsAuthenticated(false)
+    setCurrentView('dashboard')
+    localStorage.removeItem('surveyUser')
+  }
+
+  // Check for existing login on app load
+  useEffect(() => {
+    const savedUser = localStorage.getItem('surveyUser')
+    if (savedUser) {
+      try {
+        const userData = JSON.parse(savedUser)
+        setUser(userData)
+        setIsAuthenticated(true)
+      } catch (error) {
+        localStorage.removeItem('surveyUser')
+      }
+    }
+  }, [])
+
+  if (!isAuthenticated) {
+    return <Login onLogin={handleLogin} />
+  }
+
   return (
     <div className="app">
       <header className="app-header">
-        <h1>🤖 AI Smart Survey Assistant</h1>
+        <div className="header-left">
+          <h1>🤖 AI Smart Survey Assistant</h1>
+          {user && <span className="welcome-text">Welcome, {user.name}!</span>}
+        </div>
         <nav className="nav-buttons">
           <button 
             onClick={() => setCurrentView('dashboard')} 
@@ -306,6 +438,12 @@ export default function App() {
           >
             ➕ Create Survey
           </button>
+          <div className="user-menu">
+            <span className="user-info">👤 {user?.username}</span>
+            <button onClick={handleLogout} className="logout-btn">
+              🚪 Logout
+            </button>
+          </div>
         </nav>
       </header>
 
