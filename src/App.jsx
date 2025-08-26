@@ -1,11 +1,11 @@
 
 import React, { useState } from 'react'
 import './App.css'
-import { AuthProvider, useAuth } from './context/AuthContext'
-import { SurveyProvider, useSurvey } from './context/SurveyContext'
-import MainLayout from './layouts/MainLayout'
-import Home from './pages/Home'
-import QualityDashboard from './components/dashboard/QualityDashboard'
+import { AuthProvider, useAuth } from './context/AuthContext.jsx'
+import { SurveyProvider, useSurvey } from './context/SurveyContext.jsx'
+import MainLayout from './layouts/MainLayout.jsx'
+import Home from './pages/Home.jsx'
+import QualityDashboard from './components/dashboard/QualityDashboard.jsx'
 
 // Login Component
 const Login = ({ onLogin }) => {
