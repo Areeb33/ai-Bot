@@ -5,7 +5,7 @@ import { SurveyProvider, useSurvey } from "./context/SurveyContext.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import Home from "./pages/Home.jsx";
 import QualityDashboard from "./components/dashboard/QualityDashboard.jsx";
-import { State, City } from 'country-state-city';
+import { State, City } from "country-state-city";
 
 // Login Component
 const Login = ({ onLogin }) => {
@@ -48,36 +48,36 @@ const Login = ({ onLogin }) => {
         { isoCode: "BR", name: "Bihar" },
         { isoCode: "UP", name: "Uttar Pradesh" },
         { isoCode: "MP", name: "Madhya Pradesh" },
-        { isoCode: "CG", name: "Chhattisgarh" }
+        { isoCode: "CG", name: "Chhattisgarh" },
       ]);
     }
   }, []);
 
   const handleStateChange = (stateCode, stateName) => {
     console.log(`State changed to: ${stateName} (${stateCode})`); // Debug
-    
-    setCredentials({ 
-      ...credentials, 
+
+    setCredentials({
+      ...credentials,
       zone: stateName,
-      district: "" // Reset district when state changes
+      district: "", // Reset district when state changes
     });
-    
+
     // Load cities for selected state
     try {
       const stateCities = City.getCitiesOfState("IN", stateCode);
       console.log(`Raw cities for ${stateName}:`, stateCities); // Debug log
-      
+
       // Always set fallback cities first, then real ones if available
       const fallbackCities = [
         { name: `${stateName} Central District` },
         { name: `${stateName} North District` },
-        { name: `${stateName} South District` }, 
+        { name: `${stateName} South District` },
         { name: `${stateName} East District` },
         { name: `${stateName} West District` },
         { name: `${stateName} Urban Area` },
-        { name: `${stateName} Rural Area` }
+        { name: `${stateName} Rural Area` },
       ];
-      
+
       if (stateCities && stateCities.length > 0) {
         console.log(`Found ${stateCities.length} cities for ${stateName}`);
         setCities(stateCities);
@@ -93,7 +93,7 @@ const Login = ({ onLogin }) => {
         { name: `${stateName} District 1` },
         { name: `${stateName} District 2` },
         { name: `${stateName} District 3` },
-        { name: `${stateName} District 4` }
+        { name: `${stateName} District 4` },
       ];
       setCities(fallbackCities);
     }
@@ -171,10 +171,10 @@ const Login = ({ onLogin }) => {
 
         // Save to localStorage (in real app, this would be API call)
         const existingUsers = JSON.parse(
-          localStorage.getItem("nssUsers") || "[]",
+          localStorage.getItem("nssUsers") || "[]"
         );
         const userExists = existingUsers.find(
-          (u) => u.email === credentials.email,
+          (u) => u.email === credentials.email
         );
 
         if (userExists) {
@@ -193,7 +193,7 @@ const Login = ({ onLogin }) => {
         if (credentials.email && credentials.password) {
           // Check if user exists in localStorage
           const existingUsers = JSON.parse(
-            localStorage.getItem("nssUsers") || "[]",
+            localStorage.getItem("nssUsers") || "[]"
           );
           const user = existingUsers.find((u) => u.email === credentials.email);
 
@@ -252,10 +252,10 @@ const Login = ({ onLogin }) => {
 
       // Save to localStorage
       const existingUsers = JSON.parse(
-        localStorage.getItem("nssUsers") || "[]",
+        localStorage.getItem("nssUsers") || "[]"
       );
       const userExists = existingUsers.find(
-        (u) => u.email === googleUser.email && u.provider === "google",
+        (u) => u.email === googleUser.email && u.provider === "google"
       );
 
       if (!userExists) {
@@ -386,7 +386,9 @@ const Login = ({ onLogin }) => {
                     })
                   }
                   placeholder="Confirm your password"
-                  className={`modern-input ${errors.confirmPassword ? "error" : ""}`}
+                  className={`modern-input ${
+                    errors.confirmPassword ? "error" : ""
+                  }`}
                 />
                 {errors.confirmPassword && (
                   <span className="error-text">{errors.confirmPassword}</span>
@@ -401,9 +403,14 @@ const Login = ({ onLogin }) => {
                   <select
                     value={credentials.zone}
                     onChange={(e) => {
-                      const selectedState = indianStates.find(state => state.name === e.target.value);
+                      const selectedState = indianStates.find(
+                        (state) => state.name === e.target.value
+                      );
                       if (selectedState) {
-                        handleStateChange(selectedState.isoCode, selectedState.name);
+                        handleStateChange(
+                          selectedState.isoCode,
+                          selectedState.name
+                        );
                       }
                     }}
                     className={`modern-input ${errors.zone ? "error" : ""}`}
@@ -433,19 +440,20 @@ const Login = ({ onLogin }) => {
                     className={`modern-input ${errors.district ? "error" : ""}`}
                     disabled={!credentials.zone}
                     style={{
-                      minHeight: '40px',
-                      backgroundColor: credentials.zone ? '#fff' : '#f8f9fa',
-                      border: credentials.zone ? '2px solid #e2e8f0' : '1px solid #d1d5db',
-                      borderColor: cities.length > 0 ? '#10b981' : '#e2e8f0'
+                      minHeight: "40px",
+                      backgroundColor: credentials.zone ? "#fff" : "#f8f9fa",
+                      border: credentials.zone
+                        ? "2px solid #e2e8f0"
+                        : "1px solid #d1d5db",
+                      borderColor: cities.length > 0 ? "#10b981" : "#e2e8f0",
                     }}
                   >
                     <option value="">
-                      {!credentials.zone 
-                        ? "⚠️ First select a state / पहले राज्य चुनें" 
-                        : cities.length > 0 
-                          ? `✅ Select District (${cities.length} available) / जिला चुनें` 
-                          : "⏳ Loading districts... / जिले लोड हो रहे हैं..."
-                      }
+                      {!credentials.zone
+                        ? "⚠️ First select a state / पहले राज्य चुनें"
+                        : cities.length > 0
+                        ? `✅ Select District (${cities.length} available) / जिला चुनें`
+                        : "⏳ Loading districts... / जिले लोड हो रहे हैं..."}
                     </option>
                     {cities.map((city, index) => (
                       <option key={city.name || index} value={city.name}>
@@ -456,13 +464,18 @@ const Login = ({ onLogin }) => {
                   {errors.district && (
                     <span className="error-text">{errors.district}</span>
                   )}
-                  <div style={{fontSize: '12px', color: '#64748b', marginTop: '4px'}}>
+                  <div
+                    style={{
+                      fontSize: "12px",
+                      color: "#64748b",
+                      marginTop: "4px",
+                    }}
+                  >
                     {credentials.zone && (
                       <span>
-                        {cities.length > 0 
+                        {cities.length > 0
                           ? `${cities.length} districts found for ${credentials.zone} / ${credentials.zone} के लिए ${cities.length} जिले मिले`
-                          : "Loading districts... / जिले लोड हो रहे हैं..."
-                        }
+                          : "Loading districts... / जिले लोड हो रहे हैं..."}
                       </span>
                     )}
                   </div>
@@ -495,8 +508,8 @@ const Login = ({ onLogin }) => {
                   ? "Creating Account..."
                   : "Logging in..."
                 : showSignUp
-                  ? "Create Account / खाता बनाएं"
-                  : "Log in / लॉग इन"}
+                ? "Create Account / खाता बनाएं"
+                : "Log in / लॉग इन"}
             </button>
           </form>
 
@@ -535,30 +548,42 @@ const Login = ({ onLogin }) => {
           <div className="social-login">
             <p>Or sign in with / या इनसे साइन इन करें</p>
             <div className="social-buttons">
-              <button 
-                className="social-btn google" 
-                onClick={handleGoogleLogin} 
+              <button
+                className="social-btn google"
+                onClick={handleGoogleLogin}
                 disabled={isLoading}
                 title="Login with Google / Google से लॉगिन करें"
               >
-                <span>{isLoading ? '⏳' : '🔴'}</span>
-                <span style={{marginLeft: '5px', fontSize: '12px'}}>Google</span>
+                <span>{isLoading ? "⏳" : "🔴"}</span>
+                <span style={{ marginLeft: "5px", fontSize: "12px" }}>
+                  Google
+                </span>
               </button>
-              <button 
-                className="social-btn facebook" 
-                onClick={() => alert('Facebook login coming soon! / Facebook लॉगिन जल्द आ रहा है!')}
+              <button
+                className="social-btn facebook"
+                onClick={() =>
+                  alert(
+                    "Facebook login coming soon! / Facebook लॉगिन जल्द आ रहा है!"
+                  )
+                }
                 title="Login with Facebook / Facebook से लॉगिन करें"
               >
                 <span>📘</span>
-                <span style={{marginLeft: '5px', fontSize: '12px'}}>Facebook</span>
+                <span style={{ marginLeft: "5px", fontSize: "12px" }}>
+                  Facebook
+                </span>
               </button>
-              <button 
-                className="social-btn apple" 
-                onClick={() => alert('Apple login coming soon! / Apple लॉगिन जल्द आ रहा है!')}
+              <button
+                className="social-btn apple"
+                onClick={() =>
+                  alert("Apple login coming soon! / Apple लॉगिन जल्द आ रहा है!")
+                }
                 title="Login with Apple / Apple से लॉगिन करें"
               >
                 <span>🍎</span>
-                <span style={{marginLeft: '5px', fontSize: '12px'}}>Apple</span>
+                <span style={{ marginLeft: "5px", fontSize: "12px" }}>
+                  Apple
+                </span>
               </button>
             </div>
           </div>
@@ -574,6 +599,7 @@ const Login = ({ onLogin }) => {
   );
 };
 
+// Survey Builder Component
 // Survey Builder Component
 const SurveyBuilder = ({ onSurveyCreate, user }) => {
   const [surveyTitle, setSurveyTitle] = useState("");
@@ -645,7 +671,7 @@ const SurveyBuilder = ({ onSurveyCreate, user }) => {
 
   return (
     <div className="survey-builder">
-      <h2>NSS Survey Builder</h2>
+      <h2 className="survey-title">NSS Survey Builder</h2>
 
       <div className="form-group">
         <label>Survey Title / सर्वे शीर्षक</label>
@@ -732,7 +758,7 @@ const SurveyBuilder = ({ onSurveyCreate, user }) => {
 
         <input
           type="text"
-          placeholder="Validation Rules (e.g., min:18, max:100)"
+          placeholder="Validation Rules (e.g., min: 18, max: 100)"
           value={currentQuestion.validationRules}
           onChange={(e) =>
             setCurrentQuestion({
@@ -832,7 +858,7 @@ const AppContent = () => {
     submitResponse(response);
     setCurrentView("home");
     alert(
-      "Response submitted successfully! / प्रतिक्रिया सफलतापूर्वक जमा की गई!",
+      "Response submitted successfully! / प्रतिक्रिया सफलतापूर्वक जमा की गई!"
     );
   };
 

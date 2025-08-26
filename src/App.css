@@ -5,7 +5,8 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+    sans-serif;
   background: #f5f7fa;
   min-height: 100vh;
 }
@@ -128,7 +129,8 @@ body {
   gap: 1rem;
 }
 
-.country-select, .period-select {
+.country-select,
+.period-select {
   padding: 0.6rem 1rem;
   border: 1px solid #e2e8f0;
   border-radius: 6px;
@@ -200,7 +202,7 @@ body {
 }
 
 .stat-card::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   right: 0;
@@ -320,7 +322,7 @@ body {
 }
 
 .metric-card::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -50%;
   right: -50%;
@@ -371,7 +373,9 @@ body {
 }
 
 /* Chart Components */
-.pie-chart, .bar-chart, .line-chart {
+.pie-chart,
+.bar-chart,
+.line-chart {
   padding: 1rem;
 }
 
@@ -823,7 +827,8 @@ body {
   color: #333;
 }
 
-.login-input, .survey-input {
+.login-input,
+.survey-input {
   width: 100%;
   padding: 0.8rem;
   border: 2px solid #e2e8f0;
@@ -832,17 +837,83 @@ body {
   transition: border-color 0.3s ease;
 }
 
-.login-input:focus, .survey-input:focus {
+.login-input:focus,
+.survey-input:focus {
   outline: none;
   border-color: #84cc16;
 }
 
 /* Survey Builder */
+/* Survey Builder Styles */
 .survey-builder {
   background: white;
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 2rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.survey-builder:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+}
+
+.survey-title {
+  font-size: 1.8rem;
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  font-weight: bold;
+  color: #555;
+}
+
+.survey-input {
+  width: 100%;
+  padding: 0.8rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.3s ease;
+}
+
+.survey-input:focus {
+  outline: none;
+  border-color: #84cc16;
+}
+
+.template-btn {
+  background: #f0f0f0;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  margin: 0.5rem;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.template-btn:hover {
+  background: #d9d9d9;
+}
+
+.add-btn {
+  background: #4caf50; /* Green */
+  color: white;
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background 0.3s ease;
+}
+
+.add-btn:hover {
+  background: #45a049; /* Darker green */
 }
 
 .create-survey-btn {
