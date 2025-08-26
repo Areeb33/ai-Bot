@@ -148,32 +148,34 @@ const Login = ({ onLogin }) => {
   }
 
   const handleGoogleLogin = () => {
-    // For demo purposes, simulate Google login since we don't have real OAuth setup
-    alert('Google login demo - In production, you would need to set up OAuth with Google Cloud Console / Google लॉगिन डेमो - प्रोडक्शन में Google Cloud Console के साथ OAuth सेटअप करना होगा')
+    setIsLoading(true)
     
-    // Simulate a successful Google login for demo
-    const googleUser = {
-      id: 'google_' + Date.now(),
-      username: 'google_user',
-      name: 'Google User',
-      email: 'user@gmail.com',
-      role: 'enumerator',
-      zone: 'Zone-Google',
-      district: 'Auto-assigned',
-      provider: 'google',
-      picture: 'https://via.placeholder.com/40'
-    }
-    
-    // Save to localStorage
-    const existingUsers = JSON.parse(localStorage.getItem('nssUsers') || '[]')
-    const userExists = existingUsers.find(u => u.email === googleUser.email && u.provider === 'google')
-    
-    if (!userExists) {
-      existingUsers.push(googleUser)
-      localStorage.setItem('nssUsers', JSON.stringify(existingUsers))
-    }
-    
-    onLogin(googleUser)
+    // Simulate loading time for better UX
+    setTimeout(() => {
+      const googleUser = {
+        id: 'google_' + Date.now(),
+        username: 'google_user',
+        name: 'Google User',
+        email: 'user@gmail.com',
+        role: 'enumerator',
+        zone: 'Zone-Google',
+        district: 'Auto-assigned',
+        provider: 'google',
+        picture: '🟢' // Using emoji instead of broken image URL
+      }
+      
+      // Save to localStorage
+      const existingUsers = JSON.parse(localStorage.getItem('nssUsers') || '[]')
+      const userExists = existingUsers.find(u => u.email === googleUser.email && u.provider === 'google')
+      
+      if (!userExists) {
+        existingUsers.push(googleUser)
+        localStorage.setItem('nssUsers', JSON.stringify(existingUsers))
+      }
+      
+      setIsLoading(false)
+      onLogin(googleUser)
+    }, 800)
   }
 
   return (
@@ -342,16 +344,32 @@ const Login = ({ onLogin }) => {
           </div>
 
           <div className="social-login">
-            <p>Or sign in with</p>
+            <p>Or sign in with / या इनसे साइन इन करें</p>
             <div className="social-buttons">
-              <button className="social-btn google" onClick={handleGoogleLogin} title="Login with Google">
-                <span>G</span>
+              <button 
+                className="social-btn google" 
+                onClick={handleGoogleLogin} 
+                disabled={isLoading}
+                title="Login with Google / Google से लॉगिन करें"
+              >
+                <span>{isLoading ? '⏳' : '🔴'}</span>
+                <span style={{marginLeft: '5px', fontSize: '12px'}}>Google</span>
               </button>
-              <button className="social-btn facebook" onClick={() => alert('Facebook login coming soon! / Facebook लॉगिन जल्द आ रहा है!')}>
-                <span>f</span>
+              <button 
+                className="social-btn facebook" 
+                onClick={() => alert('Facebook login coming soon! / Facebook लॉगिन जल्द आ रहा है!')}
+                title="Login with Facebook / Facebook से लॉगिन करें"
+              >
+                <span>📘</span>
+                <span style={{marginLeft: '5px', fontSize: '12px'}}>Facebook</span>
               </button>
-              <button className="social-btn apple" onClick={() => alert('Apple login coming soon! / Apple लॉगिन जल्द आ रहा है!')}>
+              <button 
+                className="social-btn apple" 
+                onClick={() => alert('Apple login coming soon! / Apple लॉगिन जल्द आ रहा है!')}
+                title="Login with Apple / Apple से लॉगिन करें"
+              >
                 <span>🍎</span>
+                <span style={{marginLeft: '5px', fontSize: '12px'}}>Apple</span>
               </button>
             </div>
           </div>
