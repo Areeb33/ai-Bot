@@ -559,6 +559,177 @@ body {
   margin-top: 0.2rem;
 }
 
+/* NSS Specific Styles */
+.aadhaar-section {
+  background: #e6f3ff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin: 1.5rem 0;
+  border-left: 4px solid #2563eb;
+}
+
+.aadhaar-input {
+  width: 100%;
+  padding: 0.8rem;
+  border: 2px solid #3b82f6;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-family: monospace;
+  letter-spacing: 1px;
+}
+
+.aadhaar-data {
+  margin-top: 1rem;
+  padding: 0.8rem;
+  background: #dcfce7;
+  border: 1px solid #16a34a;
+  border-radius: 6px;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.survey-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.survey-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.language-select {
+  padding: 0.5rem 1rem;
+  border: 2px solid #6366f1;
+  border-radius: 6px;
+  background: white;
+  font-weight: 600;
+}
+
+.location-info {
+  font-size: 0.8rem;
+  color: #059669;
+  background: #d1fae5;
+  padding: 0.3rem 0.8rem;
+  border-radius: 12px;
+}
+
+.template-questions {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #f0f9ff;
+  border-radius: 8px;
+}
+
+.template-btn {
+  display: inline-block;
+  margin: 0.3rem;
+  padding: 0.5rem 1rem;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.3s ease;
+}
+
+.template-btn:hover {
+  background: #2563eb;
+}
+
+.location-capture {
+  padding: 1rem;
+  border: 2px dashed #f59e0b;
+  border-radius: 8px;
+  background: #fffbeb;
+}
+
+.location-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.location-display button {
+  padding: 0.5rem 1rem;
+  background: #f59e0b;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.multiple-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.radio-option:hover {
+  background: #f9fafb;
+}
+
+.radio-option input {
+  margin: 0;
+}
+
+.response-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  margin: 0.5rem 0;
+  background: #f8fafc;
+  border-radius: 8px;
+  border-left: 3px solid #6366f1;
+}
+
+.response-main {
+  display: flex;
+  gap: 1rem;
+  font-weight: 600;
+}
+
+.response-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.export-btn {
+  background: #059669;
+  color: white;
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.export-btn:hover {
+  background: #047857;
+}
+
 .nav-buttons {
   display: flex;
   align-items: center;
