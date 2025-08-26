@@ -1,74 +1,79 @@
-
-import React from 'react'
+import React from "react";
 
 const QualityDashboard = ({ surveys, responses, user }) => {
   const calculateQualityMetrics = () => {
-    const totalResponses = responses.length
-    const verifiedResponses = responses.filter(r => r.paradata?.aadhaarVerified).length
-    const avgDuration = responses.reduce((acc, r) => acc + (r.paradata?.duration || 0), 0) / totalResponses || 0
-    const locationCoverage = responses.filter(r => r.location).length
+    const totalResponses = responses.length;
+    const verifiedResponses = responses.filter(
+      (r) => r.paradata?.aadhaarVerified,
+    ).length;
+    const avgDuration =
+      responses.reduce((acc, r) => acc + (r.paradata?.duration || 0), 0) /
+        totalResponses || 0;
+    const locationCoverage = responses.filter((r) => r.location).length;
 
     return {
-      dataQualityScore: ((verifiedResponses / totalResponses) * 0.4 + 
-                        (locationCoverage / totalResponses) * 0.3 + 
-                        (avgDuration > 60 ? 0.3 : avgDuration / 60 * 0.3)).toFixed(1),
+      dataQualityScore: (
+        (verifiedResponses / totalResponses) * 0.4 +
+        (locationCoverage / totalResponses) * 0.3 +
+        (avgDuration > 60 ? 0.3 : (avgDuration / 60) * 0.3)
+      ).toFixed(1),
       verificationRate: ((verifiedResponses / totalResponses) * 100).toFixed(1),
       locationCoverage: ((locationCoverage / totalResponses) * 100).toFixed(1),
-      avgCompletionTime: Math.round(avgDuration / 60)
-    }
-  }
+      avgCompletionTime: Math.round(avgDuration / 60),
+    };
+  };
 
-  const metrics = calculateQualityMetrics()
+  const metrics = calculateQualityMetrics();
 
   const getDataQualityAlerts = () => {
-    const alerts = []
-    
+    const alerts = [];
+
     if (parseFloat(metrics.verificationRate) < 80) {
       alerts.push({
-        type: 'warning',
-        message: 'Aadhaar verification rate below 80%'
-      })
+        type: "warning",
+        message: "Aadhaar verification rate below 80%",
+      });
     }
-    
+
     if (parseFloat(metrics.locationCoverage) < 90) {
       alerts.push({
-        type: 'warning',
-        message: 'GPS location capture below 90%'
-      })
+        type: "warning",
+        message: "GPS location capture below 90%",
+      });
     }
-    
+
     if (metrics.avgCompletionTime < 2) {
       alerts.push({
-        type: 'caution',
-        message: 'Very fast completion times detected - review for quality'
-      })
+        type: "caution",
+        message: "Very fast completion times detected - review for quality",
+      });
     }
-    
-    return alerts
-  }
 
-  const alerts = getDataQualityAlerts()
+    return alerts;
+  };
+
+  const alerts = getDataQualityAlerts();
 
   return (
     <div className="quality-dashboard">
-      <h2>Data Quality Dashboard - {user.zone}</h2>
-      
+      {/* <h2>Data Quality Dashboard - {user.zone}</h2> */}
+
       <div className="quality-metrics">
         <div className="metric-card">
           <h3>Overall Quality Score</h3>
           <div className="metric-value">{metrics.dataQualityScore}/10</div>
         </div>
-        
+
         <div className="metric-card">
           <h3>Verification Rate</h3>
           <div className="metric-value">{metrics.verificationRate}%</div>
         </div>
-        
+
         <div className="metric-card">
           <h3>Location Coverage</h3>
           <div className="metric-value">{metrics.locationCoverage}%</div>
         </div>
-        
+
         <div className="metric-card">
           <h3>Avg Completion Time</h3>
           <div className="metric-value">{metrics.avgCompletionTime} min</div>
@@ -95,24 +100,33 @@ const QualityDashboard = ({ surveys, responses, user }) => {
             <span>Quality Score</span>
             <span>Verification Rate</span>
           </div>
-          {Array.from(new Set(responses.map(r => r.enumerator))).map(enumerator => {
-            const enumeratorResponses = responses.filter(r => r.enumerator === enumerator)
-            const verified = enumeratorResponses.filter(r => r.paradata?.aadhaarVerified).length
-            const verificationRate = ((verified / enumeratorResponses.length) * 100).toFixed(1)
-            
-            return (
-              <div key={enumerator} className="table-row">
-                <span>{enumerator}</span>
-                <span>{enumeratorResponses.length}</span>
-                <span>8.5/10</span>
-                <span>{verificationRate}%</span>
-              </div>
-            )
-          })}
+          {Array.from(new Set(responses.map((r) => r.enumerator))).map(
+            (enumerator) => {
+              const enumeratorResponses = responses.filter(
+                (r) => r.enumerator === enumerator,
+              );
+              const verified = enumeratorResponses.filter(
+                (r) => r.paradata?.aadhaarVerified,
+              ).length;
+              const verificationRate = (
+                (verified / enumeratorResponses.length) *
+                100
+              ).toFixed(1);
+
+              return (
+                <div key={enumerator} className="table-row">
+                  <span>{enumerator}</span>
+                  <span>{enumeratorResponses.length}</span>
+                  <span>8.5/10</span>
+                  <span>{verificationRate}%</span>
+                </div>
+              );
+            },
+          )}
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default QualityDashboard
+export default QualityDashboard;
