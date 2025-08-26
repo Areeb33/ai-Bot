@@ -1,0 +1,85 @@
+Got it. Here’s a clear, English roadmap for what to build in this React project (based on an AI-powered survey tool idea):
+
+# 1) Core user flows
+
+* **Auth & roles**: Sign in/out, role-based access (admin, supervisor, enumerator, viewer).
+* **Create surveys**: No-code builder (title, sections, question types: text, MCQ, rating, file/audio, etc.).
+* **Run surveys**: Web/mobile UI to fill responses; optional voice/WhatsApp/SMS channels (plug in later).
+* **Review & validate**: Real-time checks (required fields, ranges, skip logic).
+* **Analyze**: Dashboards for response counts, completion rates, quality flags, enumerator performance.
+* **Export & share**: CSV/Excel/JSON exports; shareable links; role-scoped views.
+* **Consent & privacy**: Consent screen, PII tagging, masking/redaction, data-retention policy.
+
+# 2) React app structure (front end)
+
+* **Pages**: Login, Dashboard, Survey Builder, Survey Runner, Responses, Consent, Admin (Users/Roles).
+* **Components**:
+
+  * Builder: QuestionList, QuestionEditor, LogicEditor, Preview.
+  * Runner: ProgressBar, QuestionRenderer (all input types), ValidationHint.
+  * Analytics: Charts (bar/line/pie), KPI Cards, Filters (date, location, enumerator).
+  * Common: Modal, Drawer, Table, Form controls, Toasts.
+* **State**: React Query (server state), Context/Zustand for app state (auth, active survey).
+* **Routing**: react-router-dom with protected routes and role guards.
+* **Styling**: Tailwind or MUI; responsive + offline-friendly patterns.
+* **i18n**: react-i18next for multilingual UI.
+
+# 3) AI features (phaseable)
+
+* **Draft questions from a prompt**: “Generate a 10-question survey about X.”
+* **Adaptive follow-ups**: Show follow-up Qs based on previous answers/sentiment.
+* **Auto-coding & summarization**: Convert long/free-text responses into categories; summarize per survey/section.
+* **Quality checks**: Flag bots/speeding/straight-lining, outliers, conflicting answers.
+* **Multilingual**: Translate questions & answers; store canonical language + localized text.
+
+# 4) Data design (high level)
+
+* **Entities**: Users, Roles, Surveys, Sections, Questions, Options, Responses, ResponseItems, Consents, Flags(quality), Devices/Channels, AuditLogs.
+* **IDs & versioning**: Survey `id@version`; immutable responses linked to a survey version.
+* **PII**: Field-level `isPII` flag, masked in UI/exports unless role allows.
+
+# 5) APIs you’ll need (example spec)
+
+* `POST /auth/login`, `GET /auth/me`
+* `GET/POST/PUT /surveys`, `POST /surveys/:id/publish`, `GET /surveys/:id`
+* `POST /surveys/:id/questions` (bulk upsert), `POST /logic` (skip/branch rules)
+* `POST /responses` (streamed/bulk), `GET /responses?surveyId=…`
+* `GET /analytics/summary?surveyId=…` (KPIs, charts)
+* `POST /ai/generate-questions`, `POST /ai/auto-code`, `POST /ai/summarize`
+* `POST /consent` (capture), `GET /consent?respondentId=…`
+
+# 6) Validation & logic
+
+* **Client**: Required, min/max, regex, file type/size; dynamic visibility; skip/branch logic.
+* **Server**: Re-validate everything; store validation results & quality flags.
+
+# 7) Dashboards & QA
+
+* **Project overview**: Total responses, completion rate, drop-off by question, duration distribution.
+* **Quality panel**: Speeders, straight-liners, duplicate devices, GPS/IP anomalies, flagged responses with reasons.
+* **Enumerator dashboard**: Per-enumerator counts, acceptance rate, average time, rejection reasons.
+
+# 8) Security & privacy
+
+* JWT + refresh, role-based authorization, audit logs.
+* PII masking in UI/exports; encrypted at rest (server/db).
+* Consent records linked to each respondent; data retention configuration.
+
+# 9) Dev & ops
+
+* **Env**: `.env` for API keys (AI provider, auth, storage).
+* **Testing**: Unit (components, hooks), integration (builder/runner flows), e2e (Playwright/Cypress).
+* **Performance**: Code-split routes, lazy-load heavy editors, memoize renderers.
+* **Offline** (optional): Service worker for enumerators with poor connectivity; background sync.
+
+# 10) Milestones (suggested)
+
+1. **M0 – Skeleton**: Routing, auth guard, basic layout.
+2. **M1 – Builder v1**: Create/edit surveys, preview; store to API.
+3. **M2 – Runner v1**: Render all question types + validations; submit responses.
+4. **M3 – Analytics v1**: KPIs + 2–3 charts; CSV export.
+5. **M4 – QA & Consent**: Quality flags, consent capture, PII masking.
+6. **M5 – AI v1**: Generate questions from prompt + auto-summaries.
+7. **M6 – Channels**: Optional WhatsApp/IVR integration.
+
+If you want, I can turn this into a **clickable checklist** or generate a **starter React codebase** (with routes, pages, and a few sample components) so you can run it immediately.
