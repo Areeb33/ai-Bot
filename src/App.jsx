@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { SurveyProvider, useSurvey } from "./context/SurveyContext.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import Home from "./pages/Home.jsx";
 import QualityDashboard from "./components/dashboard/QualityDashboard.jsx";
+import { State, City } from 'country-state-city';
 
 // Login Component
 const Login = ({ onLogin }) => {
@@ -21,6 +22,53 @@ const Login = ({ onLogin }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showSignUp, setShowSignUp] = useState(false);
   const [errors, setErrors] = useState({});
+  const [indianStates, setIndianStates] = useState([]);
+  const [cities, setCities] = useState([]);
+
+  useEffect(() => {
+    // Load all Indian states on component mount
+    try {
+      const states = State.getStatesOfCountry("IN");
+      setIndianStates(states);
+    } catch (error) {
+      console.error("Error loading Indian states:", error);
+      // Fallback states if API fails
+      setIndianStates([
+        { isoCode: "MH", name: "Maharashtra" },
+        { isoCode: "KA", name: "Karnataka" },
+        { isoCode: "TN", name: "Tamil Nadu" },
+        { isoCode: "GJ", name: "Gujarat" },
+        { isoCode: "RJ", name: "Rajasthan" },
+        { isoCode: "PB", name: "Punjab" },
+        { isoCode: "HR", name: "Haryana" },
+        { isoCode: "KL", name: "Kerala" },
+        { isoCode: "OR", name: "Odisha" },
+        { isoCode: "WB", name: "West Bengal" },
+        { isoCode: "AS", name: "Assam" },
+        { isoCode: "BR", name: "Bihar" },
+        { isoCode: "UP", name: "Uttar Pradesh" },
+        { isoCode: "MP", name: "Madhya Pradesh" },
+        { isoCode: "CG", name: "Chhattisgarh" }
+      ]);
+    }
+  }, []);
+
+  const handleStateChange = (stateCode, stateName) => {
+    setCredentials({ 
+      ...credentials, 
+      zone: stateName,
+      district: "" // Reset district when state changes
+    });
+    
+    // Load cities for selected state
+    try {
+      const stateCities = City.getCitiesOfState("IN", stateCode);
+      setCities(stateCities || []);
+    } catch (error) {
+      console.error("Error loading cities:", error);
+      setCities([]);
+    }
+  };
 
   const validateForm = () => {
     const newErrors = {};
@@ -320,20 +368,23 @@ const Login = ({ onLogin }) => {
             {showSignUp && (
               <>
                 <div className="form-group">
-                  <label>Zone / क्षेत्र</label>
+                  <label>State / राज्य</label>
                   <select
                     value={credentials.zone}
-                    onChange={(e) =>
-                      setCredentials({ ...credentials, zone: e.target.value })
-                    }
+                    onChange={(e) => {
+                      const selectedState = indianStates.find(state => state.name === e.target.value);
+                      if (selectedState) {
+                        handleStateChange(selectedState.isoCode, selectedState.name);
+                      }
+                    }}
                     className={`modern-input ${errors.zone ? "error" : ""}`}
                   >
-                    <option value="">Select Zone</option>
-                    <option value="Zone-A">Zone-A (North)</option>
-                    <option value="Zone-B">Zone-B (South)</option>
-                    <option value="Zone-C">Zone-C (East)</option>
-                    <option value="Zone-D">Zone-D (West)</option>
-                    <option value="Zone-E">Zone-E (Central)</option>
+                    <option value="">Select State / राज्य चुनें</option>
+                    {indianStates.map((state) => (
+                      <option key={state.isoCode} value={state.name}>
+                        {state.name}
+                      </option>
+                    ))}
                   </select>
                   {errors.zone && (
                     <span className="error-text">{errors.zone}</span>
@@ -342,8 +393,7 @@ const Login = ({ onLogin }) => {
 
                 <div className="form-group">
                   <label>District / जिला</label>
-                  <input
-                    type="text"
+                  <select
                     value={credentials.district}
                     onChange={(e) =>
                       setCredentials({
@@ -351,9 +401,18 @@ const Login = ({ onLogin }) => {
                         district: e.target.value,
                       })
                     }
-                    placeholder="Enter your district"
                     className={`modern-input ${errors.district ? "error" : ""}`}
-                  />
+                    disabled={!credentials.zone}
+                  >
+                    <option value="">
+                      {credentials.zone ? "Select District / जिला चुनें" : "First select a state / पहले राज्य चुनें"}
+                    </option>
+                    {cities.map((city) => (
+                      <option key={city.name} value={city.name}>
+                        {city.name}
+                      </option>
+                    ))}
+                  </select>
                   {errors.district && (
                     <span className="error-text">{errors.district}</span>
                   )}
@@ -425,7 +484,33 @@ const Login = ({ onLogin }) => {
 
           <div className="social-login">
             <p>Or sign in with / या इनसे साइन इन करें</p>
-            <div className="social-buttons"></div>
+            <div className="social-buttons">
+              <button 
+                className="social-btn google" 
+                onClick={handleGoogleLogin} 
+                disabled={isLoading}
+                title="Login with Google / Google से लॉगिन करें"
+              >
+                <span>{isLoading ? '⏳' : '🔴'}</span>
+                <span style={{marginLeft: '5px', fontSize: '12px'}}>Google</span>
+              </button>
+              <button 
+                className="social-btn facebook" 
+                onClick={() => alert('Facebook login coming soon! / Facebook लॉगिन जल्द आ रहा है!')}
+                title="Login with Facebook / Facebook से लॉगिन करें"
+              >
+                <span>📘</span>
+                <span style={{marginLeft: '5px', fontSize: '12px'}}>Facebook</span>
+              </button>
+              <button 
+                className="social-btn apple" 
+                onClick={() => alert('Apple login coming soon! / Apple लॉगिन जल्द आ रहा है!')}
+                title="Login with Apple / Apple से लॉगिन करें"
+              >
+                <span>🍎</span>
+                <span style={{marginLeft: '5px', fontSize: '12px'}}>Apple</span>
+              </button>
+            </div>
           </div>
 
           <div className="demo-section-modern">
