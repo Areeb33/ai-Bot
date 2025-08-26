@@ -1,6 +1,6 @@
 import React from "react";
 
-const QualityDashboard = ({ surveys, responses, user }) => {
+const QualityDashboard = ({ surveys = [], responses = [], user = {} }) => {
   const calculateQualityMetrics = () => {
     const totalResponses = responses.length;
     const verifiedResponses = responses.filter(
@@ -12,14 +12,14 @@ const QualityDashboard = ({ surveys, responses, user }) => {
     const locationCoverage = responses.filter((r) => r.location).length;
 
     return {
-      dataQualityScore: (
+      dataQualityScore: totalResponses > 0 ? (
         (verifiedResponses / totalResponses) * 0.4 +
         (locationCoverage / totalResponses) * 0.3 +
         (avgDuration > 60 ? 0.3 : (avgDuration / 60) * 0.3)
-      ).toFixed(1),
-      verificationRate: ((verifiedResponses / totalResponses) * 100).toFixed(1),
-      locationCoverage: ((locationCoverage / totalResponses) * 100).toFixed(1),
-      avgCompletionTime: Math.round(avgDuration / 60),
+      ).toFixed(1) : '0.0',
+      verificationRate: totalResponses > 0 ? ((verifiedResponses / totalResponses) * 100).toFixed(1) : '0.0',
+      locationCoverage: totalResponses > 0 ? ((locationCoverage / totalResponses) * 100).toFixed(1) : '0.0',
+      avgCompletionTime: totalResponses > 0 ? Math.round(avgDuration / 60) : 0,
     };
   };
 
@@ -56,7 +56,7 @@ const QualityDashboard = ({ surveys, responses, user }) => {
 
   return (
     <div className="quality-dashboard">
-      {/* <h2>Data Quality Dashboard - {user.zone}</h2> */}
+      <h2>Data Quality Dashboard - {user.zone || 'Zone-A'}</h2>
 
       <div className="quality-metrics">
         <div className="metric-card">
@@ -100,28 +100,37 @@ const QualityDashboard = ({ surveys, responses, user }) => {
             <span>Quality Score</span>
             <span>Verification Rate</span>
           </div>
-          {Array.from(new Set(responses.map((r) => r.enumerator))).map(
-            (enumerator) => {
-              const enumeratorResponses = responses.filter(
-                (r) => r.enumerator === enumerator,
-              );
-              const verified = enumeratorResponses.filter(
-                (r) => r.paradata?.aadhaarVerified,
-              ).length;
-              const verificationRate = (
-                (verified / enumeratorResponses.length) *
-                100
-              ).toFixed(1);
+          {responses.length > 0 ? (
+            Array.from(new Set(responses.map((r) => r.enumerator))).map(
+              (enumerator) => {
+                const enumeratorResponses = responses.filter(
+                  (r) => r.enumerator === enumerator,
+                );
+                const verified = enumeratorResponses.filter(
+                  (r) => r.paradata?.aadhaarVerified,
+                ).length;
+                const verificationRate = (
+                  (verified / enumeratorResponses.length) *
+                  100
+                ).toFixed(1);
 
-              return (
-                <div key={enumerator} className="table-row">
-                  <span>{enumerator}</span>
-                  <span>{enumeratorResponses.length}</span>
-                  <span>8.5/10</span>
-                  <span>{verificationRate}%</span>
-                </div>
-              );
-            },
+                return (
+                  <div key={enumerator} className="table-row">
+                    <span>{enumerator}</span>
+                    <span>{enumeratorResponses.length}</span>
+                    <span>8.5/10</span>
+                    <span>{verificationRate}%</span>
+                  </div>
+                );
+              },
+            )
+          ) : (
+            <div className="table-row">
+              <span>No data available</span>
+              <span>-</span>
+              <span>-</span>
+              <span>-</span>
+            </div>
           )}
         </div>
       </div>
