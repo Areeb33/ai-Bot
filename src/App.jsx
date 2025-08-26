@@ -54,6 +54,8 @@ const Login = ({ onLogin }) => {
   }, []);
 
   const handleStateChange = (stateCode, stateName) => {
+    console.log(`State changed to: ${stateName} (${stateCode})`); // Debug
+    
     setCredentials({ 
       ...credentials, 
       zone: stateName,
@@ -63,28 +65,35 @@ const Login = ({ onLogin }) => {
     // Load cities for selected state
     try {
       const stateCities = City.getCitiesOfState("IN", stateCode);
-      console.log(`Cities for ${stateName}:`, stateCities); // Debug log
-      setCities(stateCities || []);
+      console.log(`Raw cities for ${stateName}:`, stateCities); // Debug log
       
-      // If no cities found, set some fallback cities based on state
-      if (!stateCities || stateCities.length === 0) {
-        const fallbackCities = [
-          { name: `${stateName} Central` },
-          { name: `${stateName} North` },
-          { name: `${stateName} South` },
-          { name: `${stateName} East` },
-          { name: `${stateName} West` }
-        ];
+      // Always set fallback cities first, then real ones if available
+      const fallbackCities = [
+        { name: `${stateName} Central District` },
+        { name: `${stateName} North District` },
+        { name: `${stateName} South District` }, 
+        { name: `${stateName} East District` },
+        { name: `${stateName} West District` },
+        { name: `${stateName} Urban Area` },
+        { name: `${stateName} Rural Area` }
+      ];
+      
+      if (stateCities && stateCities.length > 0) {
+        console.log(`Found ${stateCities.length} cities for ${stateName}`);
+        setCities(stateCities);
+      } else {
+        console.log(`No cities found, using fallback for ${stateName}`);
         setCities(fallbackCities);
       }
     } catch (error) {
       console.error("Error loading cities:", error);
       // Set fallback cities on error
       const fallbackCities = [
-        { name: `${stateName} Central` },
+        { name: `${stateName} Central District` },
         { name: `${stateName} District 1` },
         { name: `${stateName} District 2` },
-        { name: `${stateName} District 3` }
+        { name: `${stateName} District 3` },
+        { name: `${stateName} District 4` }
       ];
       setCities(fallbackCities);
     }
@@ -423,36 +432,40 @@ const Login = ({ onLogin }) => {
                     }
                     className={`modern-input ${errors.district ? "error" : ""}`}
                     disabled={!credentials.zone}
+                    style={{
+                      minHeight: '40px',
+                      backgroundColor: credentials.zone ? '#fff' : '#f8f9fa',
+                      border: credentials.zone ? '2px solid #e2e8f0' : '1px solid #d1d5db',
+                      borderColor: cities.length > 0 ? '#10b981' : '#e2e8f0'
+                    }}
                   >
                     <option value="">
-                      {credentials.zone ? "Select District / जिला चुनें" : "First select a state / पहले राज्य चुनें"}
+                      {!credentials.zone 
+                        ? "⚠️ First select a state / पहले राज्य चुनें" 
+                        : cities.length > 0 
+                          ? `✅ Select District (${cities.length} available) / जिला चुनें` 
+                          : "⏳ Loading districts... / जिले लोड हो रहे हैं..."
+                      }
                     </option>
-                    {cities.length > 0 ? (
-                      cities.map((city, index) => (
-                        <option key={city.name || index} value={city.name}>
-                          {city.name}
-                        </option>
-                      ))
-                    ) : (
-                      credentials.zone && (
-                        <>
-                          <option value="Central District">Central District / केंद्रीय जिला</option>
-                          <option value="North District">North District / उत्तर जिला</option>
-                          <option value="South District">South District / दक्षिण जिला</option>
-                          <option value="East District">East District / पूर्व जिला</option>
-                          <option value="West District">West District / पश्चिम जिला</option>
-                        </>
-                      )
-                    )}
+                    {cities.map((city, index) => (
+                      <option key={city.name || index} value={city.name}>
+                        📍 {city.name}
+                      </option>
+                    ))}
                   </select>
                   {errors.district && (
                     <span className="error-text">{errors.district}</span>
                   )}
-                  {credentials.zone && cities.length === 0 && (
-                    <small style={{color: '#666', fontSize: '12px'}}>
-                      Loading cities... / शहर लोड हो रहे हैं...
-                    </small>
-                  )}
+                  <div style={{fontSize: '12px', color: '#64748b', marginTop: '4px'}}>
+                    {credentials.zone && (
+                      <span>
+                        {cities.length > 0 
+                          ? `${cities.length} districts found for ${credentials.zone} / ${credentials.zone} के लिए ${cities.length} जिले मिले`
+                          : "Loading districts... / जिले लोड हो रहे हैं..."
+                        }
+                      </span>
+                    )}
+                  </div>
                 </div>
               </>
             )}
