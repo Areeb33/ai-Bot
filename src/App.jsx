@@ -148,79 +148,32 @@ const Login = ({ onLogin }) => {
   }
 
   const handleGoogleLogin = () => {
-    // Google OAuth implementation
-    const googleClientId = '629655826582-70o16p8k06jsd5h3lp52jilsgi48dv8j.apps.googleusercontent.com' // Demo client ID
+    // For demo purposes, simulate Google login since we don't have real OAuth setup
+    alert('Google login demo - In production, you would need to set up OAuth with Google Cloud Console / Google लॉगिन डेमो - प्रोडक्शन में Google Cloud Console के साथ OAuth सेटअप करना होगा')
     
-    const scope = 'profile email'
-    const redirectUri = window.location.origin
-    const responseType = 'token'
-    
-    const googleAuthUrl = `https://accounts.google.com/oauth/authorize?client_id=${googleClientId}&redirect_uri=${redirectUri}&scope=${scope}&response_type=${responseType}`
-    
-    // Open Google OAuth in popup
-    const popup = window.open(
-      googleAuthUrl,
-      'google-auth',
-      'width=500,height=600,scrollbars=yes,resizable=yes'
-    )
-    
-    // Listen for popup close or message
-    const checkClosed = setInterval(() => {
-      if (popup.closed) {
-        clearInterval(checkClosed)
-        // Check if we have token in URL hash
-        const hash = window.location.hash
-        if (hash.includes('access_token')) {
-          const token = hash.split('access_token=')[1].split('&')[0]
-          fetchGoogleUserInfo(token)
-        }
-      }
-    }, 1000)
-    
-    // Listen for postMessage from popup
-    window.addEventListener('message', (event) => {
-      if (event.origin !== window.location.origin) return
-      
-      if (event.data.type === 'GOOGLE_AUTH_SUCCESS') {
-        popup.close()
-        fetchGoogleUserInfo(event.data.token)
-      }
-    })
-  }
-  
-  const fetchGoogleUserInfo = async (token) => {
-    try {
-      const response = await fetch(`https://www.googleapis.com/oauth2/v1/userinfo?access_token=${token}`)
-      const userData = await response.json()
-      
-      if (userData.email) {
-        const googleUser = {
-          id: userData.id,
-          username: userData.email.split('@')[0],
-          name: userData.name,
-          email: userData.email,
-          role: 'enumerator',
-          zone: 'Zone-Google',
-          district: 'Auto-assigned',
-          provider: 'google',
-          picture: userData.picture
-        }
-        
-        // Save to localStorage
-        const existingUsers = JSON.parse(localStorage.getItem('nssUsers') || '[]')
-        const userExists = existingUsers.find(u => u.email === userData.email)
-        
-        if (!userExists) {
-          existingUsers.push(googleUser)
-          localStorage.setItem('nssUsers', JSON.stringify(existingUsers))
-        }
-        
-        onLogin(googleUser)
-      }
-    } catch (error) {
-      console.error('Google login error:', error)
-      alert('Google login failed / Google लॉगिन असफल')
+    // Simulate a successful Google login for demo
+    const googleUser = {
+      id: 'google_' + Date.now(),
+      username: 'google_user',
+      name: 'Google User',
+      email: 'user@gmail.com',
+      role: 'enumerator',
+      zone: 'Zone-Google',
+      district: 'Auto-assigned',
+      provider: 'google',
+      picture: 'https://via.placeholder.com/40'
     }
+    
+    // Save to localStorage
+    const existingUsers = JSON.parse(localStorage.getItem('nssUsers') || '[]')
+    const userExists = existingUsers.find(u => u.email === googleUser.email && u.provider === 'google')
+    
+    if (!userExists) {
+      existingUsers.push(googleUser)
+      localStorage.setItem('nssUsers', JSON.stringify(existingUsers))
+    }
+    
+    onLogin(googleUser)
   }
 
   return (
