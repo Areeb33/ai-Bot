@@ -10,27 +10,28 @@ import QualityDashboard from './components/dashboard/QualityDashboard.jsx'
 
 // Login Component
 const Login = ({ onLogin }) => {
-  const [credentials, setCredentials] = useState({ username: '', password: '', role: 'enumerator' })
+  const [credentials, setCredentials] = useState({ email: '', password: '', role: 'enumerator' })
   const [isLoading, setIsLoading] = useState(false)
+  const [showSignUp, setShowSignUp] = useState(false)
 
   const handleSubmit = (e) => {
     e.preventDefault()
     setIsLoading(true)
     
     setTimeout(() => {
-      if (credentials.username && credentials.password) {
+      if (credentials.email && credentials.password) {
         const user = {
           id: Date.now(),
-          username: credentials.username,
-          name: credentials.username.charAt(0).toUpperCase() + credentials.username.slice(1),
-          email: `${credentials.username}@nss.gov.in`,
+          username: credentials.email.split('@')[0],
+          name: credentials.email.split('@')[0].charAt(0).toUpperCase() + credentials.email.split('@')[0].slice(1),
+          email: credentials.email,
           role: credentials.role,
           zone: 'Zone-A',
           district: 'Sample District'
         }
         onLogin(user)
       } else {
-        alert('कृपया username और password दोनों दर्ज करें')
+        alert('कृपया email और password दोनों दर्ज करें')
       }
       setIsLoading(false)
     }, 1000)
@@ -50,72 +51,102 @@ const Login = ({ onLogin }) => {
   }
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <div className="login-header">
-          <h1>🇮🇳 NSS AI Survey System</h1>
-          <p>National Sample Survey - Digital Platform</p>
+    <div className="modern-login-container">
+      <div className="login-left-panel">
+        <div className="brand-section">
+          <div className="brand-icon">🇮🇳</div>
+          <h1>Your pathway to NSS Digital Platform</h1>
+          <p>National Sample Survey - AI Powered Survey System</p>
         </div>
-        
-        <form onSubmit={handleSubmit} className="login-form">
-          <div className="form-group">
-            <label>Username</label>
-            <input
-              type="text"
-              value={credentials.username}
-              onChange={(e) => setCredentials({...credentials, username: e.target.value})}
-              placeholder="NSS Username दर्ज करें"
-              className="login-input"
-            />
-          </div>
+      </div>
+      
+      <div className="login-right-panel">
+        <div className="login-header-tabs">
+          <button 
+            className={`tab-btn ${!showSignUp ? 'active' : ''}`}
+            onClick={() => setShowSignUp(false)}
+          >
+            Log In
+          </button>
+          <button 
+            className={`tab-btn ${showSignUp ? 'active' : ''}`}
+            onClick={() => setShowSignUp(true)}
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <div className="login-form-container">
+          <h2>Log in</h2>
           
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              value={credentials.password}
-              onChange={(e) => setCredentials({...credentials, password: e.target.value})}
-              placeholder="Password दर्ज करें"
-              className="login-input"
-            />
+          <form onSubmit={handleSubmit} className="modern-login-form">
+            <div className="form-group">
+              <label>Email</label>
+              <input
+                type="email"
+                value={credentials.email}
+                onChange={(e) => setCredentials({...credentials, email: e.target.value})}
+                placeholder="Enter your email"
+                className="modern-input"
+              />
+            </div>
+            
+            <div className="form-group">
+              <label>Password</label>
+              <input
+                type="password"
+                value={credentials.password}
+                onChange={(e) => setCredentials({...credentials, password: e.target.value})}
+                placeholder="Enter your password"
+                className="modern-input"
+              />
+              <div className="forgot-password">
+                <a href="#" onClick={(e) => e.preventDefault()}>Forgot password?</a>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label>Role</label>
+              <select
+                value={credentials.role}
+                onChange={(e) => setCredentials({...credentials, role: e.target.value})}
+                className="modern-input"
+              >
+                <option value="enumerator">Enumerator</option>
+                <option value="supervisor">Supervisor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            
+            <button type="submit" disabled={isLoading} className="modern-login-btn">
+              {isLoading ? 'Logging in...' : 'Log in'}
+            </button>
+          </form>
+
+          <div className="signup-prompt">
+            <p>Haven't got an account? <a href="#" onClick={(e) => {e.preventDefault(); setShowSignUp(true)}}>Sign up</a></p>
           </div>
 
-          <div className="form-group">
-            <label>Role</label>
-            <select
-              value={credentials.role}
-              onChange={(e) => setCredentials({...credentials, role: e.target.value})}
-              className="login-input"
-            >
-              <option value="enumerator">Enumerator</option>
-              <option value="supervisor">Supervisor</option>
-              <option value="admin">Admin</option>
-            </select>
+          <div className="social-login">
+            <p>Or sign in with</p>
+            <div className="social-buttons">
+              <button className="social-btn google" onClick={handleDemoLogin}>
+                <span>G</span>
+              </button>
+              <button className="social-btn facebook">
+                <span>f</span>
+              </button>
+              <button className="social-btn apple">
+                <span>🍎</span>
+              </button>
+            </div>
           </div>
-          
-          <button type="submit" disabled={isLoading} className="login-btn">
-            {isLoading ? 'Login हो रहा है...' : 'Login'}
-          </button>
-        </form>
-        
-        <div className="demo-section">
-          <p>Demo के लिए:</p>
-          <button onClick={handleDemoLogin} className="demo-btn">
-            🚀 Demo Login
-          </button>
-        </div>
-        
-        <div className="login-features">
-          <h3>NSS Digital Features:</h3>
-          <ul>
-            <li>📋 No-code survey builder</li>
-            <li>🆔 Aadhaar/ID based data prepopulation</li>
-            <li>🌐 Multi-language support (Hindi/English/Regional)</li>
-            <li>📱 WhatsApp & Voice integration</li>
-            <li>📍 GPS location tracking</li>
-            <li>📊 Real-time validation & monitoring</li>
-            <li>🔐 Data privacy & security compliance</li>
-          </ul>
+
+          <div className="demo-section-modern">
+            <button onClick={handleDemoLogin} className="demo-btn-modern">
+              🚀 Quick Demo Access
+            </button>
+          </div>
         </div>
       </div>
     </div>
