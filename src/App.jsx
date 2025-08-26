@@ -401,15 +401,15 @@ const Login = ({ onLogin }) => {
                 <span>🍎</span>
               </button>
             </div>
-          </div></div>
+          </div>
 
           <div className="demo-section-modern">
             <button onClick={handleDemoLogin} className="demo-btn-modern">
               🚀 Quick Demo Access
             </button>
           </div>
-
-          </div>
+        </div>
+      </div>
       </div>
     </div>
   )
